@@ -1,0 +1,40 @@
+#apiVersion: certmanager.k8s.io/v1alpha1
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bouc-io-tls-secret
+  namespace: istio-system
+spec:
+  secretName: bouc-io-tls-secret
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  commonName: "${CLUSTER_DOMAIN}"
+  # acme:
+  #   config:
+  #     - http01:
+  #         ingress: istio
+  #       domains:
+  #         - npr.app.${CLUSTER_DOMAIN}
+  dnsNames:
+    - "admin.${CLUSTER_DOMAIN}"
+    # portal and grafana are served by boucio-gateway (sandbox.ingress-gateway.yaml) and
+    # published by external-dns, but were missing here, so browsers got a name-mismatch
+    # error on both (found on the 2026-12-05 sandbox bootstrap). Every name on this one
+    # certificate must pass HTTP-01, or the whole certificate fails to renew.
+    - "portal.${CLUSTER_DOMAIN}"
+    - "grafana.${CLUSTER_DOMAIN}"
+    - "kiali.${CLUSTER_DOMAIN}"
+    - "jaeger.${CLUSTER_DOMAIN}"
+    - "tracing.${CLUSTER_DOMAIN}"
+    - "chat.${CLUSTER_DOMAIN}"
+    - "agent.${CLUSTER_DOMAIN}"
+    - "memory.${CLUSTER_DOMAIN}"
+    - "alertmanager.${CLUSTER_DOMAIN}"
+    - "pushgateway.${CLUSTER_DOMAIN}"
+    - "sso.${CLUSTER_DOMAIN}"
+    - "api.${CLUSTER_DOMAIN}"
+    - "www.${CLUSTER_DOMAIN}"
+    - "${CLUSTER_DOMAIN}"
